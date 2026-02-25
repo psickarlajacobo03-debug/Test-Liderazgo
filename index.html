@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Evaluación de Estilos de Liderazgo - Northouse</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #1e3a5f;
+            --secondary: #2c5282;
+            --accent: #d69e2e;
+            --light: #f7fafc;
+            --dark: #1a202c;
+            --success: #38a169;
+            --border: #e2e8f0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            color: var(--dark);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            background: var(--primary);
+            color: white;
+            padding: 40px 20px;
+            text-align: center;
+            border-radius: 0 0 30px 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            margin-bottom: 40px;
+        }
+
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            font-weight: 300;
+            letter-spacing: -1px;
+        }
+
+        header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.07);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 24px rgba(0,0,0,0.1);
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e2e8f0;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 30px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent), #ecc94b);
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+
+        .question-block {
+            margin-bottom: 35px;
+            padding: 25px;
+            background: #f8fafc;
+            border-radius: 15px;
+            border-left: 4px solid var(--secondary);
+            transition: all 0.3s ease;
+        }
+
+        .question-block:hover {
+            background: #edf2f7;
+            transform: translateX(5px);
+        }
+
+        .question-number {
+            display: inline-block;
+            background: var(--primary);
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 30px;
+            font-weight: bold;
+            margin-right: 10px;
+            font-size: 0.9em;
+        }
+
+        .question-text {
+            font-size: 1.1em;
+            color: var(--dark);
+            margin-bottom: 20px;
+            font-weight: 500;
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .likert-scale {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .likert-option {
+            flex: 1;
+            min-width: 120px;
+            text-align: center;
+        }
+
+        .likert-option input[type="radio"] {
+            display: none;
+        }
+
+        .likert-option label {
+            display: block;
+            padding: 15px 10px;
+            background: white;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.9em;
+            font-weight: 500;
+        }
+
+        .likert-option label:hover {
+            border-color: var(--secondary);
+            background: #ebf8ff;
+            transform: translateY(-2px);
+        }
+
+        .likert-option input[type="radio"]:checked + label {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+            box-shadow: 0 4px 12px rgba(30, 58, 95, 0.3);
+        }
+
+        .scale-labels {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 8px;
+            font-size: 0.75em;
+            color: #718096;
+            font-weight: 600;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 15px 40px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            box-shadow: 0 4px 15px rgba(30, 58, 95, 0.3);
+        }
+
+        .btn:hover {
+            background: var(--secondary);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(30, 58, 95, 0.4);
+        }
+
+        .btn:disabled {
+            background: #cbd5e0;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-secondary {
+            background: white;
+            color: var(--primary);
+            border: 2px solid var(--primary);
+            margin-left: 10px;
+        }
+
+        .btn-secondary:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .fade-in {
+            animation: fadeIn 0.6s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Results Section */
+        .results-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .dominant-style {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            margin-bottom: 30px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .dominant-style::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 1px, transparent 1px);
+            background-size: 20px 20px;
+            opacity: 0.3;
+        }
+
+        .style-icon {
+            font-size: 4em;
+            margin-bottom: 15px;
+        }
+
+        .style-title {
+            font-size: 2.2em;
+            margin-bottom: 10px;
+            font-weight: 300;
+        }
+
+        .style-quote {
+            font-style: italic;
+            opacity: 0.9;
+            font-size: 1.1em;
+            margin-top: 15px;
+            padding: 0 20px;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 400px;
+            margin: 40px 0;
+            padding: 20px;
+            background: white;
+            border-radius: 15px;
+        }
+
+        .scores-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .score-card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+            border-top: 4px solid;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            transition: transform 0.3s ease;
+        }
+
+        .score-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .score-card.autocratico { border-top-color: #e53e3e; }
+        .score-card.democratico { border-top-color: #3182ce; }
+        .score-card.laissez { border-top-color: #38a169; }
+
+        .score-value {
+            font-size: 3em;
+            font-weight: bold;
+            color: var(--dark);
+            margin: 10px 0;
+        }
+
+        .score-label {
+            font-size: 1.1em;
+            color: #4a5568;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .score-percentage {
+            font-size: 0.9em;
+            color: #718096;
+            margin-top: 5px;
+        }
+
+        .description-box {
+            background: #f7fafc;
+            padding: 30px;
+            border-radius: 15px;
+            margin: 30px 0;
+            border-left: 4px solid var(--accent);
+        }
+
+        .description-box h3 {
+            color: var(--primary);
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+
+        .characteristics-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .characteristics-list li {
+            padding: 10px 0;
+            padding-left: 30px;
+            position: relative;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .characteristics-list li:before {
+            content: "▸";
+            position: absolute;
+            left: 0;
+            color: var(--accent);
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+
+        .tie-message {
+            background: linear-gradient(135deg, #ed8936, #dd6b20);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 40px;
+        }
+
+        .intro-text {
+            font-size: 1.1em;
+            color: #4a5568;
+            margin-bottom: 30px;
+            text-align: center;
+            line-height: 1.8;
+        }
+
+        .warning {
+            background: #fff5f5;
+            color: #c53030;
+            padding: 15px;
+            border-radius: 10px;
+            border-left: 4px solid #fc8181;
+            margin: 20px 0;
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            header h1 { font-size: 1.8em; }
+            .card { padding: 20px; }
+            .likert-scale { flex-direction: column; }
+            .likert-option { min-width: 100%; }
+            .chart-container { height: 300px; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Evaluación de Estilos de Liderazgo</h1>
+    <p>Basado en el modelo de Peter G. Northouse • Identifica tu estilo dominante: Autocrático, Democrático o Laissez-faire</p>
+</header>
+
+<div class="container">
+
+    <!-- Introducción -->
+    <div id="introSection" class="card fade-in">
+        <div class="intro-text">
+            <p>Este cuestionario consta de <strong>18 afirmaciones</strong> que evalúan tus preferencias de liderazgo. 
+            No hay respuestas correctas o incorrectas. Responde según tu experiencia y percepción real.</p>
+            <p style="margin-top: 15px; font-size: 0.9em; color: #718096;">
+                Escala: 1 = Totalmente en desacuerdo | 5 = Totalmente de acuerdo
+            </p>
+        </div>
+        <div style="text-align: center;">
+            <button class="btn" onclick="startTest()">Comenzar Evaluación</button>
+        </div>
+    </div>
+
+    <!-- Cuestionario -->
+    <div id="quizSection" class="hidden">
+        <div class="card">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressBar"></div>
+            </div>
+            <div style="text-align: center; margin-bottom: 20px; color: #718096;">
+                Pregunta <span id="currentQuestion">1</span> de 18
+            </div>
+            
+            <form id="leadershipForm">
+                <!-- Las preguntas se generarán dinámicamente aquí -->
+            </form>
+
+            <div class="warning" id="warningMsg">
+                Por favor responde esta pregunta antes de continuar.
+            </div>
+
+            <div style="display: flex; justify-content: space-between; margin-top: 30px;">
+                <button type="button" class="btn btn-secondary" id="prevBtn" onclick="changeQuestion(-1)" style="display: none;">Anterior</button>
+                <button type="button" class="btn" id="nextBtn" onclick="changeQuestion(1)">Siguiente</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Resultados -->
+    <div id="resultsSection" class="hidden">
+        <div class="card fade-in">
+            <div class="results-header">
+                <h2 style="color: var(--primary); font-size: 2em; margin-bottom: 10px;">Tus Resultados</h2>
+                <p style="color: #718096;">Análisis completo de tus estilos de liderazgo</p>
+            </div>
+
+            <div id="dominantResult"></div>
+
+            <div class="chart-container">
+                <canvas id="resultsChart"></canvas>
+            </div>
+
+            <div class="scores-grid" id="scoresGrid"></div>
+
+            <div id="styleDescription"></div>
+
+            <div class="action-buttons">
+                <button class="btn" onclick="downloadPDF()">
+                    📄 Descargar PDF
+                </button>
+                <button class="btn btn-secondary" onclick="shareResults()">
+                    🔗 Compartir
+                </button>
+                <button class="btn btn-secondary" onclick="restartTest()">
+                    🔄 Repetir Test
+                </button>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+// Datos del cuestionario
+const questions = [
+    { id: 1, text: "Los trabajadores necesitan supervisión de cerca o posiblemente no harían sus trabajos.", style: 1 },
+    { id: 2, text: "Los trabajadores quieren ser parte del proceso de tomar decisiones.", style: 2 },
+    { id: 3, text: "En situaciones complicadas, los supervisores deberían permitir a los trabajadores resolver sus propios problemas.", style: 3 },
+    { id: 4, text: "Es justo decir que la mayoría de los trabajadores son perezosos.", style: 1 },
+    { id: 5, text: "Guiar a los trabajadores sin presión es la clave para ser un buen supervisor.", style: 2 },
+    { id: 6, text: "El requisito de los líderes es no meterse con los trabajadores mientras realizan su labor.", style: 3 },
+    { id: 7, text: "Por lo general, los supervisores deben premiar o castigar para motivar a los trabajadores a cumplir con los objetivos.", style: 1 },
+    { id: 8, text: "La mayoría de los trabajadores quieren comunicación frecuente y alentadora de la parte de los supervisores.", style: 2 },
+    { id: 9, text: "Por lo general, los líderes deberán permitir a los trabajadores evaluar sus propios trabajos.", style: 3 },
+    { id: 10, text: "La mayoría de los trabajadores se sienten inseguros en sus trabajos y necesitan instrucciones.", style: 1 },
+    { id: 11, text: "Los supervisores necesitan ayudar a los trabajadores a aceptar la responsabilidad de completar sus labores.", style: 2 },
+    { id: 12, text: "Los supervisores deberán dar a los trabajadores la libertad de resolver los problemas por sí mismos.", style: 3 },
+    { id: 13, text: "El supervisor es el juez de logros para los miembros del equipo.", style: 1 },
+    { id: 14, text: "El trabajo del líder es ayudar a los trabajadores con sus necesidades.", style: 2 },
+    { id: 15, text: "En la mayoría de las situaciones, los trabajadores prefieren pocas sugerencias de sus supervisores.", style: 3 },
+    { id: 16, text: "Los supervisores eficaces dan instrucciones y aclaran los procedimientos.", style: 1 },
+    { id: 17, text: "Las personas son fundamentalmente competentes y si se les asigna una tarea, realizarán un buen trabajo.", style: 2 },
+    { id: 18, text: "Por lo general, es mejor dejar a los trabajadores solos y permitirles que hagan sus trabajos.", style: 3 }
+];
+
+const styleInfo = {
+    1: {
+        name: "Autocrático",
+        subtitle: '"A mi manera o de ninguna manera"',
+        icon: "👔",
+        color: "#e53e3e",
+        quote: '"Si un actor se acerca a mí y quiere hablar de su personaje, yo le digo está en el libreto. Si él o ella dice pero, ¿cuál es mi motivación?, yo digo tu salario." — Alfred Hitchcock',
+        description: "El supervisor o líder prescribe las normas y procedimientos. El cumplimiento es prescrito por violaciones de reglamentos. Los administradores deciden cuáles objetivos se van a cumplir y dirigen la mayoría de las actividades.",
+        characteristics: [
+            "Toma de decisiones centralizada",
+            "Control directo y supervisión cercana",
+            "Sistema de recompensas y castigos",
+            "Comunicación descendente (top-down)",
+            "Estructura jerárquica clara y definida"
+        ]
+    },
+    2: {
+        name: "Democrático",
+        subtitle: '"¿Qué opinas?"',
+        icon: "🤝",
+        color: "#3182ce",
+        quote: '"Si la mayor aspiración de un capitán era preservar su barco, nunca lo sacaría del puerto." — Thomas Aquino',
+        description: "Pide sugerencias de los trabajadores. Los administradores participan en el proceso de toma de decisiones con los trabajadores. Distribuye la responsabilidad y establece objetivos en conjunto.",
+        characteristics: [
+            "Participación en la toma de decisiones",
+            "Comunicación bidireccional",
+            "Distribución de responsabilidades",
+            "Establecimiento colaborativo de objetivos",
+            "Ambiente de trabajo participativo"
+        ]
+    },
+    3: {
+        name: "Laissez-faire",
+        subtitle: '"Haz lo que quieras con tal que hagas el trabajo correctamente"',
+        icon: "🦋",
+        color: "#38a169",
+        quote: '"Qué bueno es tener habilidades, pero la habilidad para descubrir habilidades en otras personas es la prueba verdadera." — Lou Holtz',
+        description: "El trabajo en grupo y empoderamiento son claves para el éxito. Los trabajadores tienen autoridad para tomar decisiones y luego son responsables de esas decisiones. Los reglamentos son minimizados.",
+        characteristics: [
+            "Autonomía total en el trabajo",
+            "Empoderamiento del equipo",
+            "Mínima intervención del supervisor",
+            "Responsabilidad individual",
+            "Flexibilidad y creatividad"
+        ]
+    }
+};
+
+let currentQuestionIndex = 0;
+let answers = {};
+let chartInstance = null;
+
+function startTest() {
+    document.getElementById('introSection').classList.add('hidden');
+    document.getElementById('quizSection').classList.remove('hidden');
+    renderQuestion();
+    updateProgress();
+}
+
+function renderQuestion() {
+    const form = document.getElementById('leadershipForm');
+    const q = questions[currentQuestionIndex];
+    
+    form.innerHTML = `
+        <div class="question-block fade-in">
+            <div class="question-text">
+                <span class="question-number">${q.id}</span>
+                <span>${q.text}</span>
+            </div>
+            <div class="likert-scale">
+                ${[1,2,3,4,5].map(val => `
+                    <div class="likert-option">
+                        <input type="radio" name="q${q.id}" id="q${q.id}_${val}" value="${val}" 
+                            ${answers[q.id] == val ? 'checked' : ''} 
+                            onchange="saveAnswer(${q.id}, ${val})">
+                        <label for="q${q.id}_${val}">${val}</label>
+                    </div>
+                `).join('')}
+            </div>
+            <div class="scale-labels">
+                <span>Totalmente en desacuerdo</span>
+                <span>Neutral</span>
+                <span>Totalmente de acuerdo</span>
+            </div>
+        </div>
+    `;
+    
+    document.getElementById('currentQuestion').textContent = currentQuestionIndex + 1;
+    document.getElementById('prevBtn').style.display = currentQuestionIndex === 0 ? 'none' : 'inline-block';
+    document.getElementById('nextBtn').textContent = currentQuestionIndex === questions.length - 1 ? 'Ver Resultados' : 'Siguiente';
+}
+
+function saveAnswer(questionId, value) {
+    answers[questionId] = parseInt(value);
+    document.getElementById('warningMsg').style.display = 'none';
+}
+
+function changeQuestion(direction) {
+    const currentQ = questions[currentQuestionIndex];
+    
+    // Validar si hay respuesta al ir hacia adelante
+    if (direction === 1 && !answers[currentQ.id]) {
+        document.getElementById('warningMsg').style.display = 'block';
+        return;
+    }
+    
+    currentQuestionIndex += direction;
+    
+    if (currentQuestionIndex >= questions.length) {
+        showResults();
+    } else if (currentQuestionIndex < 0) {
+        currentQuestionIndex = 0;
+    } else {
+        renderQuestion();
+        updateProgress();
+    }
+}
+
+function updateProgress() {
+    const progress = ((currentQuestionIndex + 1) / questions.length) * 100;
+    document.getElementById('progressBar').style.width = progress + '%';
+}
+
+function calculateScores() {
+    const scores = { 1: 0, 2: 0, 3: 0 };
+    
+    questions.forEach(q => {
+        if (answers[q.id]) {
+            scores[q.style] += answers[q.id];
+        }
+    });
+    
+    return scores;
+}
+
+function showResults() {
+    document.getElementById('quizSection').classList.add('hidden');
+    document.getElementById('resultsSection').classList.remove('hidden');
+    
+    const scores = calculateScores();
+    const maxScore = 30; // 6 preguntas × 5 puntos máximos
+    
+    // Determinar estilo dominante
+    let dominantStyle = null;
+    let maxPoints = -1;
+    let tie = false;
+    
+    for (let style in scores) {
+        if (scores[style] > maxPoints) {
+            maxPoints = scores[style];
+            dominantStyle = parseInt(style);
+            tie = false;
+        } else if (scores[style] === maxPoints) {
+            tie = true;
+        }
+    }
+    
+    // Renderizar resultado dominante
+    const dominantDiv = document.getElementById('dominantResult');
+    if (tie) {
+        const tiedStyles = Object.keys(scores).filter(s => scores[s] === maxPoints).map(s => styleInfo[s].name).join(' y ');
+        dominantDiv.innerHTML = `
+            <div class="tie-message">
+                <div style="font-size: 3em; margin-bottom: 15px;">⚖️</div>
+                <h2 style="font-size: 1.8em; margin-bottom: 10px;">¡Estilo Mixto Detectado!</h2>
+                <p style="font-size: 1.2em;">Tienes una combinación equilibrada entre: <strong>${tiedStyles}</strong></p>
+                <p style="margin-top: 15px; opacity: 0.9;">Esto indica flexibilidad en tu liderazgo y capacidad de adaptación según el contexto.</p>
+            </div>
+        `;
+    } else {
+        const info = styleInfo[dominantStyle];
+        dominantDiv.innerHTML = `
+            <div class="dominant-style">
+                <div class="style-icon">${info.icon}</div>
+                <div class="style-title">Tu Estilo Dominante: ${info.name}</div>
+                <div style="font-size: 1.3em; opacity: 0.9; margin-bottom: 15px;">${info.subtitle}</div>
+                <div class="style-quote">${info.quote}</div>
+            </div>
+        `;
+    }
+    
+    // Renderizar grid de puntuaciones
+    const scoresGrid = document.getElementById('scoresGrid');
+    scoresGrid.innerHTML = Object.keys(scores).map(style => {
+        const info = styleInfo[style];
+        const percentage = Math.round((scores[style] / maxScore) * 100);
+        return `
+            <div class="score-card ${style === '1' ? 'autocratico' : style === '2' ? 'democratico' : 'laissez'}">
+                <div class="score-label">${info.name}</div>
+                <div class="score-value" style="color: ${info.color}">${scores[style]}</div>
+                <div class="score-percentage">${percentage}% del máximo posible</div>
+            </div>
+        `;
+    }).join('');
+    
+    // Renderizar descripción detallada del estilo dominante o mixto
+    const descDiv = document.getElementById('styleDescription');
+    if (tie) {
+        descDiv.innerHTML = `
+            <div class="description-box">
+                <h3>🎯 Perfil de Liderazgo Flexible</h3>
+                <p>Tu perfil muestra una combinación de estilos que te permite adaptarte a diferentes situaciones. Esto es una fortaleza en entornos cambiantes donde diferentes contextos requieren diferentes enfoques.</p>
+                <ul class="characteristics-list" style="margin-top: 20px;">
+                    <li>Capacidad de adaptación situacional</li>
+                    <li>Versatilidad en la gestión de equipos</li>
+                    <li>Balance entre control y autonomía</li>
+                    <li>Visión holística del liderazgo</li>
+                </ul>
+            </div>
+        `;
+    } else {
+        const info = styleInfo[dominantStyle];
+        descDiv.innerHTML = `
+            <div class="description-box">
+                <h3>📋 Características de tu Estilo ${info.name}</h3>
+                <p style="margin-bottom: 20px; font-size: 1.05em; line-height: 1.8;">${info.description}</p>
+                <h4 style="color: var(--primary); margin-bottom: 10px;">Características principales:</h4>
+                <ul class="characteristics-list">
+                    ${info.characteristics.map(c => `<li>${c}</li>`).join('')}
+                </ul>
+            </div>
+        `;
+    }
+    
+    // Crear gráfico
+    createChart(scores);
+    
+    // Scroll al top
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function createChart(scores) {
+    const ctx = document.getElementById('resultsChart').getContext('2d');
+    
+    if (chartInstance) {
+        chartInstance.destroy();
+    }
+    
+    chartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: ['Autocrático', 'Democrático', 'Laissez-faire'],
+            datasets: [{
+                label: 'Puntuación',
+                data: [scores[1], scores[2], scores[3]],
+                backgroundColor: [
+                    'rgba(229, 62, 62, 0.8)',
+                    'rgba(49, 130, 206, 0.8)',
+                    'rgba(56, 161, 105, 0.8)'
+                ],
+                borderColor: [
+                    'rgb(229, 62, 62)',
+                    'rgb(49, 130, 206)',
+                    'rgb(56, 161, 105)'
+                ],
+                borderWidth: 2,
+                borderRadius: 10,
+                borderSkipped: false,
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false
+                },
+                title: {
+                    display: true,
+                    text: 'Comparación de Estilos de Liderazgo',
+                    font: {
+                        size: 18,
+                        family: "'Segoe UI', sans-serif"
+                    },
+                    padding: 20
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    max: 30,
+                    ticks: {
+                        stepSize: 5
+                    },
+                    title: {
+                        display: true,
+                        text: 'Puntuación (máx. 30)'
+                    }
+                },
+                x: {
+                    grid: {
+                        display: false
+                    }
+                }
+            },
+            animation: {
+                duration: 1500,
+                easing: 'easeOutQuart'
+            }
+        }
+    });
+}
+
+function downloadPDF() {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF();
+    
+    const scores = calculateScores();
+    const maxScore = 30;
+    let dominantStyle = null;
+    let maxPoints = -1;
+    
+    for (let style in scores) {
+        if (scores[style] > maxPoints) {
+            maxPoints = scores[style];
+            dominantStyle = parseInt(style);
+        }
+    }
+    
+    // Configurar fuentes y colores
+    doc.setFillColor(30, 58, 95);
+    doc.rect(0, 0, 210, 40, 'F');
+    
+    doc.setTextColor(255, 255, 255);
+    doc.setFontSize(24);
+    doc.text('Resultados: Estilos de Liderazgo', 105, 25, { align: 'center' });
+    
+    doc.setTextColor(30, 58, 95);
+    doc.setFontSize(16);
+    doc.text(`Estilo Dominante: ${styleInfo[dominantStyle].name}`, 20, 60);
+    
+    doc.setFontSize(12);
+    doc.setTextColor(80, 80, 80);
+    doc.text(styleInfo[dominantStyle].subtitle.replace(/"/g, ''), 20, 70);
+    
+    // Tabla de puntuaciones
+    doc.setFontSize(14);
+    doc.setTextColor(30, 58, 95);
+    doc.text('Puntuaciones Detalladas:', 20, 90);
+    
+    let yPos = 105;
+    Object.keys(scores).forEach((style, index) => {
+        const info = styleInfo[style];
+        const percentage = Math.round((scores[style] / maxScore) * 100);
+        
+        doc.setFillColor(index === 0 ? 229 : index === 1 ? 49 : 56, index === 0 ? 62 : index === 1 ? 130 : 161, index === 0 ? 62 : index === 1 ? 206 : 105);
+        doc.rect(20, yPos - 5, 5, 5, 'F');
+        
+        doc.setTextColor(60, 60, 60);
+        doc.setFontSize(12);
+        doc.text(`${info.name}: ${scores[style]} puntos (${percentage}%)`, 30, yPos);
+        yPos += 10;
+    });
+    
+    // Descripción
+    doc.setTextColor(30, 58, 95);
+    doc.setFontSize(14);
+    doc.text('Descripción del Estilo:', 20, yPos + 10);
+    
+    doc.setTextColor(80, 80, 80);
+    doc.setFontSize(11);
+    const splitDescription = doc.splitTextToSize(styleInfo[dominantStyle].description, 170);
+    doc.text(splitDescription, 20, yPos + 25);
+    
+    // Fecha
+    doc.setFontSize(10);
+    doc.setTextColor(150, 150, 150);
+    doc.text(`Generado el: ${new Date().toLocaleDateString('es-ES')}`, 20, 280);
+    doc.text('Basado en Leadership Theory and Practice - Peter G. Northouse', 20, 285);
+    
+    doc.save('mi-estilo-de-liderazgo.pdf');
+}
+
+function shareResults() {
+    const scores = calculateScores();
+    let dominantStyle = null;
+    let maxPoints = -1;
+    let tie = false;
+    
+    for (let style in scores) {
+        if (scores[style] > maxPoints) {
+            maxPoints = scores[style];
+            dominantStyle = parseInt(style);
+            tie = false;
+        } else if (scores[style] === maxPoints) {
+            tie = true;
+        }
+    }
+    
+    let text;
+    if (tie) {
+        const tied = Object.keys(scores).filter(s => scores[s] === maxPoints).map(s => styleInfo[s].name).join(' y ');
+        text = `¡Acabo de descubrir mi estilo de liderazgo! Tengo un perfil mixto: ${tied}. ¿Cuál es el tuyo?`;
+    } else {
+        text = `¡Acabo de descubrir mi estilo de liderazgo! Soy predominantemente ${styleInfo[dominantStyle].name}. ¿Cuál es el tuyo?`;
+    }
+    
+    if (navigator.share) {
+        navigator.share({
+            title: 'Mi Estilo de Liderazgo',
+            text: text,
+            url: window.location.href
+        }).catch(err => console.log('Error sharing:', err));
+    } else {
+        // Fallback: copiar al portapapeles
+        const dummy = document.createElement('input');
+        document.body.appendChild(dummy);
+        dummy.value = text + ' ' + window.location.href;
+        dummy.select();
+        document.execCommand('copy');
+        document.body.removeChild(dummy);
+        alert('¡Resultado copiado al portapapeles!');
+    }
+}
+
+function restartTest() {
+    currentQuestionIndex = 0;
+    answers = {};
+    document.getElementById('resultsSection').classList.add('hidden');
+    document.getElementById('introSection').classList.remove('hidden');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// Inicializar
+document.addEventListener('DOMContentLoaded', function() {
+    // Prevenir envío del formulario con Enter
+    document.getElementById('leadershipForm').addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            changeQuestion(1);
+        }
+    });
+});
+</script>
+
+</body>
+</html>
